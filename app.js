@@ -22,7 +22,7 @@ function samples(){
   result.push({id,kind,name,parent,...extra})
   return id
  }
- const people=['Ashley','Sam Patel','Alex Morgan','Jamie Chen','Taylor Adams']
+ const people=['Demo','Sam Patel','Alex Morgan','Jamie Chen','Taylor Adams']
  const packs=[
  ['Roads & stormwater','Confirm road alignment','Check culvert capacity','Resolve services clash','Issue drainage layout','Review municipal comments'],
  ['Bulk earthworks','Verify survey levels','Finalise platform design','Update cut and fill quantities','Check retaining heights','Issue earthworks drawings'],
@@ -66,7 +66,7 @@ function show(title,body,submit,save,locked=false){
  }
  modal.showModal()
 }
-let me='ash',team=['Ashley','Sam Patel','Alex Morgan','Jamie Chen','Taylor Adams'].map((display_name,i)=>({id:i?'demo'+i:'ash',display_name,access_role:i?'editor':'admin'}))
+let me='ash',team=['Demo','Sam Patel','Alex Morgan','Jamie Chen','Taylor Adams'].map((display_name,i)=>({id:i?'demo'+i:'ash',display_name,access_role:i?'editor':'admin'}))
 const selfUser=()=>team.find(x=>x.id===me),reader=()=>selfUser()?.access_role==='viewer'
 const who=()=>selfUser()?.display_name||account
 const info=t=>t?.details||{},stateOf=t=>t?.lifecycle||'active'
@@ -194,7 +194,7 @@ function moreViews(a){
  return ''
 }
 let view=0,q='',month=0,drag,visible=[],account=''
-const names=['Dashboard','Projects','All tasks','Board','Calendar','Workload','Weekly review']
+const names=['Dashboard','Projects','All tasks','Board','Calendar','Resource Planner','Weekly review']
 const paths=['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','','M4 5l2 2 3-4M12 6h9M4 13l2 2 3-4M12 14h9M4 21h17','M3 4h5v16H3zM11 4h4v10h-4zM18 4h4v13h-4z','M3 5h18v16H3zM3 10h18M8 3v4M16 3v4','M3 20v-7h4v7zM10 20V4h4v16zM17 20V9h4v11z','M5 4h14v17H5zM9 2h6v5H9zM8 13l3 3 5-6']
 names.push('My tasks','Milestones','Timeline','Dependencies','Project register','Archive','Recycle bin','Activity')
 paths.push('M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-3q8-9 16 0v3','M5 22V3l15 4-15 6','M3 4v16h18M6 8h6M9 12h8M13 16h8','M4 8l4-4h5l2 2M20 16l-4 4h-5l-2-2M7 17L17 7','M3 4h18v16H3zM3 10h18M9 4v16','M3 4h18v5H3zM5 9v11h14V9M10 13h4','M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15','M2 12h5l3-8 4 16 3-8h5')
@@ -256,7 +256,7 @@ function dashboard(){
  <section class="box pad"><h2>Task status</h2><div class="ring" style="background:${a.length?'conic-gradient('+ring+')':'var(--line)'}"><div><b>${a.length}</b><small>Total tasks</small></div></div>${statuses.map((s,i)=>btn('status',`<span><i class="dot" style="background:${hue[i]}"></i>${s}</span><b>${counts[i]}</b>`,'legend bare',i)).join('')}</section></div>
  ${box('Needs attention',list(a.filter(checks[6]).sort(byDate).slice(0,5)),btn('metric','View all →','bare',6))}
  ${box('Next 7 days',list(a.filter(checks[7]).sort(byDate).slice(0,6)),btn('metric','View all →','bare',7))}
- ${workload(a)}`
+ `
 }
 const active=p=>{const a=tasks().filter(t=>project(t)?.id===p.id);return !a.length||a.some(open)}
 const byDate=(a,b)=>a.due.localeCompare(b.due)||a.priority-b.priority
@@ -267,13 +267,6 @@ function list(a){
  return a.length?`<div class="scroll"><table class="tasks"><thead><tr><th>Task / Deliverable</th><th>Assignee</th><th>Priority</th><th>Due date</th><th>Deadline</th><th>Status</th><th class="no">Actions</th></tr></thead><tbody>${a.map(t=>`<tr><td>${title(t)}</td><td>${person(t.owner)}</td><td>${priority(t)}</td><td>${fmt(t.due)}</td><td>${due(t)}</td><td>${picker(t)}</td><td class="no"><div class="row">${sub(reader()?'View':'Edit','edit',t.id)}${action(t)}</div></td></tr>`).join('')}</tbody></table></div>`:'<p class="pad">No tasks in this group.</p>'
 }
 const owners=a=>[...new Set(a.map(t=>t.owner))].sort()
-function workload(a){
- const max=Math.max(1,...owners(a).map(n=>a.filter(t=>t.owner===n&&open(t)).length))
- return box('Team workload',`<div class="scroll"><table><thead><tr><th>Assignee</th><th>Open tasks</th><th>Est. hours</th><th>Due this week</th><th>Overdue</th><th>Blocked</th><th>Completed</th></tr></thead><tbody>${owners(a).map(n=>{
- const b=a.filter(t=>t.owner===n),k=b.filter(open).length
- return `<tr><td>${btn('owner',person(n),'bare',n)}</td><td><span class="bar"><i style="width:${k/max*100}%"></i></span>${k}</td><td>${b.filter(open).reduce((n,t)=>n+Number(info(t).hours||0),0)} h</td>${[week,late,blocked,t=>!open(t)].map(f=>'<td>'+b.filter(f).length+'</td>').join('')}</tr>`
- }).join('')}</tbody></table></div><p class="pad">Bars compare open task counts. Hours sum open estimates only. Missing estimates count as zero.</p>`)
-}
 function board(a){
  return '<div class="board">'+statuses.map((s,i)=>{
  const b=a.filter(t=>t.status===i)
@@ -300,6 +293,7 @@ function tools(){
  ${pick('deadline','Deadlines',pairs(labels).slice(1))}${pick('sort','Due first',[['priority','Priority first']],sort)}${btn('clear','Clear','bare')}</div>`
 }
 function render(){
+ if(!canPlan()){plan=null;dirty=false;if(view===5)go(0)}
  if(current&&!shown(get(current)))current=''
  document.body.classList.toggle('viewOnly',reader())
  const a=tasks().filter(t=>(view!==7||mine(t))&&(view!==8||info(t).milestone)&&(view!==10||blocked(t)||info(t).dependency||info(t).reason)&&(!current||project(t)?.id===current)&&['parent','owner','status','priority'].every(k=>!filters[k]||String(t[k])===filters[k])&&checks[filters.deadline||0](t)&&[t.name,t.owner,get(t.parent)?.name,project(t)?.name].join(' ').toLowerCase().includes(q.toLowerCase().trim())).sort((x,y)=>sort==='priority'?x.priority-y.priority||byDate(x,y):byDate(x,y))
@@ -318,40 +312,52 @@ function render(){
  }
  if(view===3)body=board(a)
  if(view===4)body=calendar(a)
- if(view===5)body=workload(a)
+ if(view===5)body=planner()
  if(view===6)body=`<p class="pad">Open actions as of ${date()} · Each task appears once, under its first applicable heading.</p>`+['Blocked','Overdue','Next 7 days','Later'].map((n,i)=>box(n,list(visible.filter(t=>(blocked(t)?0:late(t)?1:checks[7](t)?2:3)===i)))).join('')
  if(view===2&&p)body=`<div class="row pills">${sub('Project details','edit',p.id)} ${action(p)}<small>Archive becomes available when all tasks are complete.</small></div>`+body
  const avatar=live?esc(account.slice(0,2).toUpperCase()):'AV'
  app.innerHTML=`<aside><div class="logo">${icon('M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',30)}Relay</div>
- ${names.map((n,i)=>i===15&&selfUser()?.access_role!=='admin'?'':(i===0?'<small>WORKSPACE</small>':i===5?'<small>TEAM</small>':'')+btn(i,(i===1?folder:icon(paths[i],19))+n,i===view?'active':'')).join('')}
+ ${names.map((n,i)=>i===5&&!canPlan()?"":i===15&&selfUser()?.access_role!=='admin'?'':(i===0?'<small>WORKSPACE</small>':i===5?'<small>TEAM</small>':'')+btn(i,(i===1?folder:icon(paths[i],19))+n,i===view?'active':'')).join('')}
  <svg class="terrain" viewBox="0 0 226 135" fill="none" stroke="#319492" stroke-width=".7">${Array.from({length:23},(_,i)=>`<path d="M-5 ${40+i*5} Q42 ${96+i*3} 97 ${58+i*4} T231 ${8+i*6}"/>`).join('')}</svg>
- <div class="foot"><b id="sync">${esc(sync)}</b><br>Relay 3.0 · ${esc(selfUser()?.access_role)}</div>${live?btn('logout','Sign out'):btn('reset','Reset sample data')}</aside>
+ <div class="foot"><b id="sync">${esc(sync)}</b><br>Relay 3.1 · ${esc(selfUser()?.access_role)}</div>${live?btn('logout','Sign out'):btn('reset','Reset sample data')}</aside>
  <main><header><button class="bare" data-a="menu" aria-label="Toggle navigation">${icon('M3 5h18v14H3zM9 5v14',21)}</button>
  <input id="search" type="search" placeholder="Search projects, tasks, people…" aria-label="Search all tasks" value="${esc(q)}">
  ${view<11?btn('csv',icon('M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5')+'<span class="wide">Export CSV</span>','push'):'<span class="push"></span>'}
  <button data-a="theme" class="bare" aria-label="Toggle dark mode">${icon('M21 14A9 9 0 0 1 10 3a9 9 0 0 0 11 11Z',20)}</button><span class="avatar">${avatar}</span></header>
- <div class="wrap"><div class="row between"><div><h1>${view===2&&p?esc(p.name):names[view]}</h1><p>${!view?new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):['','Select a project to manage its deliverables.',a.length+' tasks in view','Drag a card or change its status.','Tasks by due date','Assignments across the team','Delivery meeting · Open actions','Tasks assigned to your account','Flag any task as a milestone in Edit.','Start and due dates','Review predecessor links and blockers.','Project details, scope and contacts','Completed work · Restore to return to active views.','Deleted tasks remain recoverable.','Latest 200 changes','Member roles and project visibility'][view]}${live?'':' · Local preview'}</p></div>
- <div class="row actions">${view===6?btn('print','Print / PDF'):''}${current?btn('phase','+ Deliverable'):btn('projectNew','+ Project')}${btn('task',plus+' Add task','primary')}</div></div>
- ${view>1&&view<11?tools():''}${body}</div></main>`
+ <div class="wrap"><div class="row between"><div><h1>${view===2&&p?esc(p.name):names[view]}</h1><p>${!view?new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):['','Select a project to manage its deliverables.',a.length+' tasks in view','Drag a card or change its status.','Tasks by due date','Manual allocations · Independent of tasks','Delivery meeting · Open actions','Tasks assigned to your account','Flag any task as a milestone in Edit.','Start and due dates','Review predecessor links and blockers.','Project details, scope and contacts','Completed work · Restore to return to active views.','Deleted tasks remain recoverable.','Latest 200 changes','Member roles and project visibility'][view]}${live?'':' · Local preview'}</p></div>
+ <div class="row actions">${view===5?(plan?btn("line",plus+" Add project","primary"):""):`${view===6?btn('print','Print / PDF'):''}${current?btn('phase','+ Deliverable'):btn('projectNew','+ Project')}${btn('task',plus+' Add task','primary')}`}</div></div>
+ ${view!==5&&view>1&&view<11?tools():''}${body}</div></main>`
+ if(view===5&&plan)filterPlan()
  if(reader())app.querySelectorAll('[data-task]').forEach(el=>el.disabled=true)
 }
 function go(i){view=i;current='';q='';filters={};sort='due';month=0}
 function csv(){
  const lines=[['Project','Deliverable','Task','Assignee','Due','Priority','Status'],...visible.map(t=>[project(t)?.name,get(t.parent)?.name,t.name,t.owner,t.due,levels[t.priority],statuses[t.status]])]
+ downloadCSV(lines,'Relay-')
+}
+function downloadCSV(lines,prefix){
  const link=document.createElement('a')
  link.href=URL.createObjectURL(new Blob(['\ufeff'+lines.map(line=>line.map(x=>'"'+(/^\s*[=+\-@\t\r]/.test(x)?"'":'')+x.replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
- link.download='Relay-'+date()+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+ link.download=prefix+date()+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 }
 app.onclick=async e=>{
  const b=e.target.closest('button'),mobile=innerWidth<=850
  if(mobile&&!e.target.closest('aside')&&document.body.classList.contains('fold')){document.body.classList.remove('fold');return}
  if(!b)return
  const {a,id}=b.dataset
+ if(view===5&&busy&&a!=='csv')return notify('Wait for the save to finish.');
+ if(view===5&&dirty&&(/^\d+$/.test(a)||a==='reset')&&a!=='5'){if(!confirm('Leave without saving your plan?'))return;dirty=false;plan=null}
  if(a==='menu'){document.body.classList.toggle('fold');return}
  if(mobile)document.body.classList.remove('fold')
  if(a==='theme'){localStorage.setItem('relayDark',document.body.classList.toggle('dark'));return}
+ if(a==='logout'&&dirty){if(!confirm('Sign out and lose unsaved allocations?'))return;dirty=false}
  if(a==='logout'||b.dataset.act==='logout'){await db.auth.signOut();location.reload();return}
- if(a==='reset'){if(confirm('Replace all local edits with fresh sample projects?')){localStorage.removeItem(storage+'Team');localStorage.removeItem(storage);location.reload()}return}
+ if(a==='reset'){if(confirm('Replace all local edits with fresh sample projects?')){dirty=false;localStorage.removeItem(planKey);localStorage.removeItem(storage+'Team');localStorage.removeItem(storage);location.reload()}return}
+ if(view===5&&a!=='logout'){
+ if(!validatePlan())return
+ if(a==='csv')return plan&&planCSV()
+ if(['savePlan','reloadPlan','wide','staff','toggleLine','line'].includes(a))return planAction(a,id)
+ }
  if(a==='csv')return csv()
  if(a==='print')return window.print()
  if(['archive','restore'].includes(a))return manage(get(id),a)
@@ -361,7 +367,7 @@ app.onclick=async e=>{
  if(a==='task'&&!projects().length){notify('Create a project first');return editor('project')}
  if(a==='task'&&!current&&!rows.some(t=>t.kind==='phase'&&shown(t))){go(1);render();return notify('Select a project and add its first deliverable.')}
  if(['task','phase','edit'].includes(a))return editor(a,id)
- if(/^\d+$/.test(a))go(+a)
+ if(/^\d+$/.test(a)){go(+a);if(view===5&&!dirty)readPlan()}
  if(a==='clear')go(view)
  if(a==='project'){go(2);current=id}
  if(a==='metric'){go(id==='0'?1:2);if(view===1)filters.active=true;else filters.deadline=id}
@@ -372,7 +378,9 @@ app.onclick=async e=>{
  render();window.scrollTo(0,0)
 }
 app.oninput=e=>{
+ if(view===5&&e.target.id!=='search')return planInput(e.target)
  if(e.target.id!=='search')return
+ if(view===5&&dirty){notify('Save the plan before searching tasks.');e.target.value='';return}
  const v=e.target.value,pos=e.target.selectionStart
  go(2);q=v;render();$('#search').focus();$('#search').setSelectionRange(pos,pos)
 }
@@ -382,6 +390,7 @@ async function change(id,status){
  try{await write({status},t)}catch(err){render();notify(err.message)}
 }
 app.onchange=e=>{
+ if(e.target.id==='activePlan'){scope=e.target.value;filterPlan();return}
  const {task,filter}=e.target.dataset,v=e.target.value
  if(task)return change(task,+v)
  if(!filter)return
@@ -395,6 +404,137 @@ app.ondragover=e=>{const lane=e.target.closest('.lane');if(lane&&drag){e.prevent
 app.ondragend=()=>{drag=null;$('.over')?.classList.remove('over')}
 app.ondrop=e=>{e.preventDefault();const lane=e.target.closest('.lane');if(drag&&lane)change(drag,+lane.dataset.lane);app.ondragend()}
 document.body.classList.toggle('dark',localStorage.getItem('relayDark')==='true')
+// Independent resource register. No reads or writes to task records.
+const planKey='relay.resource.31',initialPlan=null
+let plan,baseRevision=0,dirty=false,busy=false,scope='all',wide=false,term='',errPlan='',lastSave='',pending=false
+const canPlan=()=>selfUser()?.access_role==='admin'&&selfUser().allowed_projects==null
+const fields=[['number','Project number'],['name','Project name'],['client','Client'],['manager','Project manager'],['lead','Lead engineer']]
+const totals=()=>plan.people.map((_,i)=>plan.lines.reduce((s,r)=>s+(r.active?Math.round(r.pct[i]*100):0),0)/100)
+const band=n=>n>=110?'sky':n>=95?'leaf':n>=85?'sun':n>=75?'amber':'rose'
+const pctText=n=>Number(n.toFixed(2))+'%'
+const gap=n=>n===100?'Fully allocated':pctText(Math.abs(100-n))+(n>100?' over':' available')
+const planStatus=()=>errPlan||(busy?'Saving…':dirty?'Unsaved changes':lastSave||(live?'Saved in Supabase':'Saved in this browser'))
+function ribbon(){
+ const a=totals(),n=plan.lines.filter(r=>r.active).length
+ return `<div class="row between"><h2>Team capacity</h2><small>${n} active rows · ${a.filter(x=>x>100).length} over capacity · ${a.filter(x=>x<100).length} with availability</small></div><div class="capacity">${a.map((v,i)=>`<div class="personBox ${band(v)}"><div class="row"><span class="avatar">${esc(plan.people[i].split(' ').map(x=>x[0]).filter(Boolean).filter((_,j,l)=>!j||j===l.length-1).join('').toUpperCase())}</span><b>${esc(plan.people[i])}</b></div><strong>${pctText(v)}</strong><small>${gap(v)}</small><div class="meter"><i style="width:${Math.min(100,v)}%"></i></div></div>`).join('')}</div>`
+}
+function planGrid(){
+ const a=totals()
+ return `<table class="matrix"><thead><tr><th class="pin">Project name <br><small>Number · Client</small></th><th>Active</th>${wide?'<th>Project manager</th><th>Lead engineer</th>':''}${plan.people.map((n,i)=>`<th><button title="Rename team member" data-a="staff" data-id="${i}">${esc(n)}</button><span class="sum ${band(a[i])}" data-sum="${i}">${pctText(a[i])}</span></th>`).join('')}</tr></thead>
+ <tbody>${plan.lines.map(r=>`<tr data-line="${r.id}" class="${r.active?'':'off'}"><td class="pin"><button data-a="line" data-id="${r.id}" class="bare title">${esc(r.name)}</button><small>${esc(r.number)} · ${esc(r.client)}</small></td><td><button aria-label="Active ${esc(r.name)}" aria-pressed="${r.active}" data-a="toggleLine" data-id="${r.id}" class="sub ${r.active?'safe':''}">${r.active?'Yes':'No'}</button></td>${wide?'<td>'+esc(r.manager)+'</td><td>'+esc(r.lead)+'</td>':''}${plan.people.map((n,i)=>`<td><label class="allocation"><input type="number" min="0" max="100" step="0.01" inputmode="decimal" aria-label="${esc(r.name+' · '+n)}" data-pct="${i}" placeholder="0" value="${r.pct[i]||''}"><span>%</span></label></td>`).join('')}</tr>`).join('')}</tbody></table>`
+}
+function planner(){
+ if(!plan)return `<div class="notice">${esc(errPlan||'Loading allocations…')} ${errPlan?btn('reloadPlan','Retry'):''}</div>`
+ return `<div class="plan"><section id="capacity" class="box pad">${ribbon()}</section>
+ <section class="box"><div class="row pad"><input type="search" id="findPlan" placeholder="Find project, client or lead" value="${esc(term)}"><select id="activePlan" aria-label="Project status">${values([['all','All rows'],['on','Active'],['off','Inactive']],scope)}</select>${btn('wide',wide?'Hide managers':'Show managers','sub')}${btn('staff','+ Team member','sub push')}</div>
+ <div class="scroll planScroll">${planGrid()}</div><p id="emptyPlan" class="pad" hidden>No matching rows.</p>
+ <div class="pad"><p>Enter 25 for 25%. Totals include all active rows, even when filtered. Select a project name to edit its details.</p>
+ <div class="legendPlan">${['Below 75%','75 to <85%','85 to <95%','95 to <110%','110% and above'].map((x,i)=>`<small class="${band([0,75,85,95,110][i])}"><i></i>${x}</small>`).join('')}</div></div></section>
+ <div class="row saveStrip"><span id="planState" role="status">${esc(planStatus())}</span>${btn('reloadPlan','Reload','bare push')}${btn('savePlan','Save plan','primary')}</div></div>`
+}
+function filterPlan(){
+ let k=0
+ document.querySelectorAll('[data-line]').forEach((tr,i)=>{
+ const r=plan.lines[i]
+ tr.hidden=(scope!=='all'&&r.active!==(scope==='on'))||!fields.map(([key])=>r[key]).join(' ').toLowerCase().includes(term.toLowerCase().trim())
+ if(!tr.hidden)k++
+ })
+ if($('#emptyPlan'))$('#emptyPlan').hidden=!!k
+}
+function planMessage(){
+ if($('#planState'))$('#planState').textContent=planStatus()
+}
+function rebuild(){
+ const x=$('.planScroll')?.scrollLeft||0,y=$('.planScroll')?.scrollTop||0
+ render()
+ if($('.planScroll')){$('.planScroll').scrollLeft=x;$('.planScroll').scrollTop=y}
+}
+function markPlan(){dirty=true;errPlan='';rebuild()}
+function validatePlan(){
+ if($('.allocation input:invalid')){notify('Enter a value from 0 to 100 with up to two decimal places.');return false}
+ return true
+}
+function planInput(el){
+ if(el.id==='findPlan'){term=el.value;filterPlan();return}
+ if(!el.hasAttribute('data-pct'))return
+ if(!el.validity.valid){errPlan='Each cell accepts 0–100%.';planMessage();return}
+ const r=plan.lines.find(x=>x.id===el.closest('tr').dataset.line),i=+el.dataset.pct
+ r.pct[i]=Number(el.value||0);dirty=true;errPlan=''
+ const v=totals()[i],out=$('[data-sum="'+i+'"]')
+ out.textContent=pctText(v);out.className='sum '+band(v)
+ $('#capacity').innerHTML=ribbon();planMessage()
+}
+async function readPlan(){
+ if(!canPlan()||pending)return
+ pending=true;if(view===5&&plan){document.querySelector(".plan")?.setAttribute("inert","")}
+ try{
+ let row
+ if(live){
+ const result=await db.from('relay_plan').select('sheet,revision').eq('id',1).single()
+ if(result.error)throw result.error
+ row=result.data
+ }else row=JSON.parse(localStorage.getItem(planKey)||'null')||{sheet:structuredClone(initialPlan),revision:0}
+ if(!row?.sheet)throw Error('Check planner installation.')
+ if(!canPlan())return
+ plan=row.sheet;baseRevision=row.revision;dirty=false;errPlan='';lastSave=''
+ }catch(e){errPlan='Could not load the plan. Check the planner SQL and administrator access. '+e.message}
+ finally{pending=false;if(view===5)rebuild()}
+}
+async function savePlan(){
+ if(!dirty||busy||!validatePlan())return
+ busy=true;errPlan='';planMessage()
+ const sheet=structuredClone(plan)
+ try{
+ const next={revision:baseRevision+1,sheet}
+ if(live){
+ const result=await db.from('relay_plan').update(next).eq('id',1).eq('revision',baseRevision).select('revision')
+ if(result.error)throw result.error
+ if(!result.data.length)throw Error('Plan changed or access revoked. Export your edits before reloading.')
+ }else{
+ if((JSON.parse(localStorage.getItem(planKey)||'null')?.revision||0)!==baseRevision)throw Error('Another tab saved changes. Export before reloading.')
+ localStorage.setItem(planKey,JSON.stringify(next))
+ }
+ baseRevision++;dirty=JSON.stringify(plan)!==JSON.stringify(sheet);lastSave=live?'Saved in Supabase':'Saved in this browser'
+ }catch(e){errPlan='Unsaved · '+e.message}
+ finally{busy=false;planMessage()}
+}
+function planAction(a,id){
+ if(a==='savePlan'){savePlan();return}
+ if(a==='reloadPlan'){
+ if(!busy&&(!dirty||confirm('Discard unsaved allocations and reload?')))readPlan()
+ return
+ }
+ if(a==='wide'){wide=!wide;rebuild();return}
+ if(a==='staff'){
+ const i=id===''?-1:+id
+ show(i<0?'Add team member':'Rename team member',input('Full name','staff',plan.people[i],'text','required')+'<p>Planner names are independent of sign-in accounts.</p>','Apply',f=>{
+ const n=f.staff.trim()
+ if(!n||plan.people.some((v,j)=>i!==j&&v.toLowerCase()===n.toLowerCase()))throw Error('Enter a unique name.')
+ if(i<0){plan.people.push(n);plan.lines.forEach(r=>r.pct.push(0))}else plan.people[i]=n
+ markPlan()
+ })
+ return
+ }
+ const r=plan.lines.find(x=>x.id===id)
+ if(a==='toggleLine'){r.active=!r.active;markPlan();return}
+ if(a==='line'){
+ show(r?'Edit planning row':'Add planning project','<div class="two">'+fields.map(([k,l])=>input(l,k,r?.[k],'text',['name','number'].includes(k)?'required':'')).join('')+choose('Active','active',[['Y','Yes'],['N','No']],r?.active===false?'N':'Y')+'</div><p>Inactive rows keep their allocations and are excluded from utilisation.</p>','Apply',f=>{
+ const d=Object.fromEntries(fields.map(([k])=>[k,f[k].trim()]))
+ if(!d.name||!d.number)throw Error('Enter a project name and number.')
+ d.active=f.active==='Y'
+ if(r)Object.assign(r,d)
+ else{plan.lines.unshift({...d,id:uid(),pct:plan.people.map(()=>0)});term='';scope='all'}
+ markPlan()
+ if(!r)$('.planScroll').scrollTo(0,0)
+ })
+ }
+}
+function planCSV(){
+ const lines=[['Project number','Project name','Client','Active','Project manager','Lead engineer',...plan.people],['Active utilisation','','','','','',...totals().map(pctText)],...plan.lines.map(r=>[r.number,r.name,r.client,r.active?'Y':'N',r.manager,r.lead,...r.pct.map(pctText)])]
+ downloadCSV(lines,'Resource-plan-')
+}
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}})
+
 let revision=0
 async function write(item,t){
  const record=t?{...item,version:t.version+1}:{...item,id:uid(),version:1}
@@ -440,15 +580,16 @@ async function refresh(){
  }
  if(rev!==revision)return
  state(connected?'● Live updates':'Checking every 20 seconds')
- if(changed||!$('#sync')||JSON.stringify(rows)!==JSON.stringify(next)||document.body.classList.contains('viewOnly')!==reader()){if(modal.open&&(changed||reader()))modal.close();rows=next;render()}
+ if(changed||!$('#sync')||JSON.stringify(rows)!==JSON.stringify(next)||document.body.classList.contains('viewOnly')!==reader()){if(modal.open&&(changed||reader()))modal.close();rows=next;if(view!==5||!canPlan())render()}
  }catch(err){state('Sync failed · Retrying');notify(err.message)}
 }
 async function start(){
  if(!live){
+ if(!initialPlan)throw Error('Check config.js. Use the standalone file for preview.')
  team=JSON.parse(localStorage.getItem(storage+'Team')||'null')||team
  rows=JSON.parse(localStorage.getItem(storage)||'null')||samples()
  if(!localStorage.getItem(storage))rows.filter(t=>t.kind==='task').forEach((t,i)=>{t.details={member:team.find(x=>x.display_name===t.owner).id,start:new Date(Date.parse(t.due)-86400000*(i%5+1)).toISOString().slice(0,10),hours:(i%6+1)*2,milestone:i%5===4,reason:blocked(t)?'Awaiting survey information':''}})
- localStorage.setItem(storage,JSON.stringify(rows))
+ localStorage.setItem(storage,JSON.stringify(rows));if(initialPlan){view=5;await readPlan()}
  render();return
  }
  if(!config.key.startsWith('sb_publishable_')||!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(config.url))throw Error('Check the project URL and publishable key in config.js.')
